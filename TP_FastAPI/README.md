@@ -1,28 +1,51 @@
-# Lab: a FastAPI project in folders (not graded)
+# TP FastAPI : mini API de bibliothèque
 
-Open **TP_FastAPI.ipynb**: it explains the goal, the plan and the five questions.
-If you are stuck, open **TP_FastAPI_Hints.ipynb** (one hint at a time).
+**Auteur :** Mohamadi Bassirou COMPAORE (ENSAE Dakar)
 
-Open a terminal in this folder (you must see `app`, `check.py`, `requirements.txt`).
+Petite API qui gère une liste de livres. Le but du TP est d'apprendre à découper un projet FastAPI en dossiers, chacun avec un seul rôle.
 
-Windows, PowerShell (your prompt starts with `PS`):
+## Organisation
 
-    python -m venv .venv
-    .venv\Scripts\Activate.ps1
-    pip install -r requirements.txt
+| Fichier | Rôle |
+|---|---|
+| `app/schemas/book.py` | forme des données (`BookIn`, `Book`) |
+| `app/utils/text.py` | nettoyage des espaces dans un texte |
+| `app/services/book_service.py` | la logique : lister, chercher, ajouter, supprimer |
+| `app/routers/books.py` | les endpoints et les codes de statut |
+| `app/main.py` | création de l'application et branchement du router |
 
-If activation is blocked, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` and activate again.
+## Installation
 
-Windows, Git Bash (your prompt contains `MINGW64`):
+```bash
+python -m venv .venv
+source .venv/Scripts/activate   # Git Bash
+# .venv\Scripts\Activate.ps1    (PowerShell)
+# source .venv/bin/activate     (macOS, Linux)
+pip install -r requirements.txt
+```
 
-    python -m venv .venv
-    source .venv/Scripts/activate
-    pip install -r requirements.txt
+## Vérification et lancement
 
-macOS or Linux:
+```bash
+python check.py
+python -m uvicorn app.main:app --reload
+```
 
-    python3 -m venv .venv
-    source .venv/bin/activate
-    pip install -r requirements.txt
+La documentation interactive est sur http://127.0.0.1:8000/docs
 
-Check your work with `python check.py`. Run the API with `python -m uvicorn app.main:app --reload`.
+## Endpoints
+
+| Méthode | Adresse | Résultat |
+|---|---|---|
+| GET | `/books` | liste des livres (filtre possible avec `?author=`) |
+| GET | `/books/{book_id}` | un livre, sinon 404 |
+| POST | `/books` | ajoute un livre (201), 409 si le titre existe déjà |
+| DELETE | `/books/{book_id}` | supprime le livre (204), sinon 404 |
+
+Les données sont gardées en mémoire : elles reviennent à zéro quand on redémarre le serveur.
+
+## Questions de réflexion
+
+1. **Passer à une base de données :** c'est surtout `book_service.py` qui change.
+2. **Pourquoi pas de `HTTPException` dans le service :** il ne doit pas dépendre du web. C'est le router qui choisit le code de statut.
+3. **Qui répond 422 :** FastAPI, grâce au schéma Pydantic.
